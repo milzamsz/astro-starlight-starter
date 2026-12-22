@@ -6,6 +6,7 @@ A docs-site starter: **Astro 7 + Starlight** with a full-width header, tabs and 
 
 - Full-width **header** (logo, search, links, light/dark toggle) with **tabs** (Guide | Reference), a sidebar with an icon per section, a language menu and links, and an "On this page" column
 - A **home page** with a start card, steps and icon cards; **groups** with landing pages, content types (overview, quickstart, how-to, tutorial, reference) with a type filter
+- **Copy page** button (Markdown), "Open in ChatGPT / Claude" and previous / next arrows on every article
 - A **"Was this helpful?"** widget backed by a Cloudflare Pages Function (Resend)
 - Inter for text and Geist Mono for code (self-hosted), violet accent that you can swap in one place, light + dark, WCAG AA checked
 - Strict hash-based CSP, `pnpm validate:docs` (frontmatter + links), unit, axe and CSP tests, Lighthouse budgets

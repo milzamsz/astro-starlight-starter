@@ -1,8 +1,9 @@
 ---
 /**
- * Starlight PageTitle override: section link, title, content-type label and intro.
+ * Starlight PageTitle override: section link, title with page actions, content-type label and intro.
  * On /docs/ itself it renders the home title and tagline.
  */
+import PageActions from "./PageActions.astro";
 import { docsHref, docsLocaleOf, docsUi, groupById, groupIdOfPath, l, stripLocale } from "../../lib/docs";
 
 const { entry } = Astro.locals.starlightRoute;
@@ -29,7 +30,10 @@ const showType = data.type && data.type !== "overview";
           <a href={docsHref(locale, `/docs/${group.id}/`)}>{l(locale, group.title)}</a>
         </nav>
       )}
-      <h1 id="_top">{data.title}</h1>
+      <div class="title">
+        <h1 id="_top">{data.title}</h1>
+        {segments.length > 2 && entry.body && <PageActions />}
+      </div>
       {showType && <span class="type">{t.types[data.type!]}</span>}
       {intro && <p class="intro">{intro}</p>}
     </>
@@ -54,6 +58,17 @@ const showType = data.type && data.type !== "overview";
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--sl-color-white);
+  }
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-top: 0.25rem;
+  }
+  .title h1 {
+    margin: 0;
   }
   .section a {
     font-size: var(--sl-text-sm);

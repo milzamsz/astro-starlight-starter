@@ -16,6 +16,7 @@ This starter turns [Starlight](https://starlight.astro.build) into a docs site w
 - **A home page** with a start card, numbered steps and a card per group.
 - **Groups**: a folder of articles with a landing page of cards you can filter by content type.
 - **Article chrome**: a link to the section, an intro line, a content-type label, "On this page" and previous/next links.
+- **Page actions**: copy the article as Markdown, open it in ChatGPT or Claude, and go to the previous or next page. Edit the list in `src/components/docs/PageActions.astro`.
 - **A feedback widget** ("Was this helpful?") that emails votes through Resend from a Pages Function.
 - **Search** (Pagefind) that works under a strict Content-Security-Policy.
 - **Checks**: lint, `validate:docs`, unit tests, axe accessibility tests in light and dark, Lighthouse budgets.

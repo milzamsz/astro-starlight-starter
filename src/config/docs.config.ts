@@ -68,6 +68,12 @@ export interface DocsUi {
   startText: string;
   startCta: string;
   explore: string;
+  copyPage: string;
+  copied: string;
+  copyFailed: string;
+  moreActions: string;
+  openIn: string;
+  askPrompt: string;
   helpful: string;
   yes: string;
   no: string;
@@ -180,6 +186,12 @@ export const docsConfig = {
       startText: "Create a repository from the template, install the packages and start the dev server.",
       startCta: "Open the quick start",
       explore: "Browse by topic",
+      copyPage: "Copy page",
+      copied: "Copied",
+      copyFailed: "Could not copy",
+      moreActions: "More page actions",
+      openIn: "Open in",
+      askPrompt: "Read this documentation page and help me with my questions about it:",
       helpful: "Was this helpful?",
       yes: "Yes",
       no: "No",
