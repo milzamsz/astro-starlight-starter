@@ -1,58 +1,65 @@
 ---
 /**
- * Starlight Header override: a slim top bar with the docs tabs (see docs.config.ts).
- * Logo, search, language and theme live in the sidebar; on mobile the logo also
- * shows here. The page offset comes from --sl-nav-height (see starlight.css).
+ * Starlight Header override, full width: logo, search, header links and theme on the
+ * first row, the docs tabs (see docs.config.ts) on the second.
+ * On mobile the header links and theme toggle move to the sidebar menu.
+ * The page offset comes from --sl-nav-height (see starlight.css).
  */
+import Search from "virtual:starlight/components/Search";
 import SiteTitle from "virtual:starlight/components/SiteTitle";
 import { docsConfig } from "../../config/docs.config";
 import { docsLocaleOf, docsUi, l, tabHref, tabOfPath } from "../../lib/docs";
+import HeaderLinks from "./HeaderLinks.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 
 const locale = docsLocaleOf(Astro.url.pathname);
 const active = tabOfPath(Astro.url.pathname);
 ---
 
-<div class="bar">
-  <div class="brand"><SiteTitle /></div>
-  <nav class="tabs" aria-label={docsUi(locale).sections}>
-    {
-      docsConfig.tabs.map((tab) => (
-        <a href={tabHref(locale, tab)} aria-current={tab.id === active.id ? "page" : undefined}>
-          {l(locale, tab.label)}
-        </a>
-      ))
-    }
-  </nav>
+<div class="top">
+  <SiteTitle />
+  <div class="search"><Search /></div>
+  <div class="actions">
+    <HeaderLinks />
+    <ThemeToggle />
+  </div>
 </div>
+<nav class="tabs" aria-label={docsUi(locale).sections}>
+  {
+    docsConfig.tabs.map((tab) => (
+      <a href={tabHref(locale, tab)} aria-current={tab.id === active.id ? "page" : undefined}>
+        {l(locale, tab.label)}
+      </a>
+    ))
+  }
+</nav>
 
 <style>
-  .bar {
+  .top {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    height: 100%;
-    padding-inline: var(--sl-nav-pad-x);
-  }
-  .brand {
-    width: 100%;
+    justify-content: space-between;
     height: 3rem;
-    display: flex;
-    align-items: center;
+    padding-inline: var(--sl-nav-pad-x);
     /* room for the mobile menu button */
-    padding-inline-end: calc(var(--sl-menu-button-size) + 1rem);
+    padding-inline-end: calc(var(--sl-nav-pad-x) + var(--sl-menu-button-size) + 0.5rem);
+  }
+  .actions {
+    display: none;
   }
   .tabs {
     display: flex;
-    gap: 0.25rem;
+    gap: 1.5rem;
     height: 2.75rem;
+    padding-inline: var(--sl-nav-pad-x);
     overflow-x: auto;
     scrollbar-width: none;
   }
   .tabs a {
     display: flex;
     align-items: center;
-    padding-inline: 0.75rem;
     border-bottom: 2px solid transparent;
+    font-size: var(--sl-text-sm);
     color: var(--sl-color-gray-2);
     text-decoration: none;
     white-space: nowrap;
@@ -61,19 +68,26 @@ const active = tabOfPath(Astro.url.pathname);
     color: var(--sl-color-white);
   }
   .tabs a[aria-current="page"] {
-    color: var(--docs-accent-text);
+    color: var(--sl-color-white);
     border-bottom-color: var(--docs-accent);
   }
   @media (min-width: 50rem) {
-    .bar {
-      flex-wrap: nowrap;
-      gap: 1.5rem;
-    }
-    .brand {
-      display: none;
+    .top {
+      display: grid;
+      grid-template-columns: 1fr minmax(12rem, 22rem) 1fr;
+      gap: 1rem;
+      height: 4rem;
+      padding-inline-end: var(--sl-nav-pad-x);
+      border-bottom: 1px solid var(--sl-color-hairline);
     }
     .tabs {
-      height: 100%;
+      height: calc(3rem - 1px); /* the header's own border */
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1rem;
     }
   }
 </style>

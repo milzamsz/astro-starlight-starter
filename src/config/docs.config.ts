@@ -6,6 +6,8 @@
  *   groups  one folder per group in src/content/docs/docs/<id>/ (needs an index.mdx),
  *           shown as a card on /docs/ and as a sidebar section. Order matters: it is
  *           the order of the sidebar entries built in astro.config.ts.
+ *   headerLinks  text links in the header; primary = filled button
+ *   steps   the numbered steps in the start card on /docs/
  *   links   icon links at the bottom of the sidebar
  *   ui      interface strings per locale
  *
@@ -45,11 +47,27 @@ export interface DocsLink {
   href: string;
 }
 
+export interface DocsHeaderLink {
+  label: Localized;
+  href: string;
+  /** Render as a filled button */
+  primary?: boolean;
+}
+
+export interface DocsStep {
+  title: Localized;
+  text: Localized;
+  href: string;
+}
+
 export interface DocsUi {
-  docs: string;
   homeTitle: string;
   homeTagline: string;
-  search: string;
+  gettingStarted: string;
+  startTitle: string;
+  startText: string;
+  startCta: string;
+  explore: string;
   helpful: string;
   yes: string;
   no: string;
@@ -67,7 +85,7 @@ export interface DocsUi {
 }
 
 export const docsConfig = {
-  /** Small badge next to the logo in the sidebar */
+  /** Small badge next to the logo */
   badge: "Docs",
   tabs: [
     {
@@ -122,16 +140,46 @@ export const docsConfig = {
       ],
     },
   ] satisfies DocsGroup[],
+  headerLinks: [
+    { label: { en: "Report an issue" }, href: "https://github.com/milzamsz/astro-starlight-starter/issues" },
+    {
+      label: { en: "Use this template" },
+      href: "https://github.com/milzamsz/astro-starlight-starter/generate",
+      primary: true,
+    },
+  ] as DocsHeaderLink[],
+  /** Target of the button in the start card on /docs/ */
+  startHref: "/docs/getting-started/quick-start/",
+  steps: [
+    {
+      title: { en: "Write content" },
+      text: { en: "Add Markdown articles to a group folder." },
+      href: "/docs/guides/write-content/",
+    },
+    {
+      title: { en: "Set up tabs and groups" },
+      text: { en: "Arrange the navigation in one config file." },
+      href: "/docs/guides/tabs-and-groups/",
+    },
+    {
+      title: { en: "Deploy" },
+      text: { en: "Publish the site on Cloudflare Pages." },
+      href: "/docs/deployment/cloudflare-pages/",
+    },
+  ] satisfies DocsStep[],
   links: [
     { icon: "github", label: { en: "GitHub" }, href: "https://github.com/milzamsz/astro-starlight-starter" },
     { icon: "globe", label: { en: "Website" }, href: "https://example.com" },
   ] satisfies DocsLink[],
   ui: {
     en: {
-      docs: "Docs",
       homeTitle: "Documentation",
       homeTagline: "Guides, reference and answers for your project.",
-      search: "Search the docs",
+      gettingStarted: "Getting started",
+      startTitle: "Run your docs site locally",
+      startText: "Create a repository from the template, install the packages and start the dev server.",
+      startCta: "Open the quick start",
+      explore: "Browse by topic",
       helpful: "Was this helpful?",
       yes: "Yes",
       no: "No",

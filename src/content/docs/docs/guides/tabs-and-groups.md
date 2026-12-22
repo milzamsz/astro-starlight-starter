@@ -16,7 +16,7 @@ Both are defined in `src/config/docs.config.ts`.
   id: "guides",                       // folder: src/content/docs/docs/guides/
   title: { en: "Guides" },
   description: { en: "How to do things." },
-  icon: "book-open",                  // any lucide icon name
+  icon: "book-open",                  // any lucide icon name; sidebar and home card
   popular: [{ label: { en: "Write content" }, href: "/docs/guides/write-content/" }],
 }
 ```

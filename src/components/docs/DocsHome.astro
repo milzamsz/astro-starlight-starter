@@ -16,67 +16,170 @@ const t = docsUi(locale);
 <StarlightPage
   frontmatter={{ title: t.homeTitle, description: t.homeTagline, tableOfContents: false }}
 >
-  <div class="grid not-content">
-    {
-      docsConfig.groups.map((g) => (
-        <section class="card">
-          <h2>
-            <Icon name={`lucide:${g.icon}`} size={20} aria-hidden="true" />
-            <a href={docsHref(locale, `/docs/${g.id}/`)}>{l(locale, g.title)}</a>
-          </h2>
-          <p>{l(locale, g.description)}</p>
-          <ul>
-            {g.popular.map((link) => (
-              <li>
-                <a href={docsHref(locale, link.href)}>{l(locale, link.label)}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
+  <div class="home not-content" data-docs-home>
+    <section class="start" aria-labelledby="start-title">
+      <div>
+        <p class="eyebrow">{t.gettingStarted}</p>
+        <h2 id="start-title">{t.startTitle}</h2>
+        <p>{t.startText}</p>
+        <a class="cta" href={docsHref(locale, docsConfig.startHref)}>
+          {t.startCta}
+          <Icon name="lucide:arrow-right" size={16} aria-hidden="true" />
+        </a>
+      </div>
+      <ol>
+        {
+          docsConfig.steps.map((step) => (
+            <li>
+              <a href={docsHref(locale, step.href)}>{l(locale, step.title)}</a>
+              <p>{l(locale, step.text)}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <h2 class="explore">{t.explore}</h2>
+    <div class="docs-grid">
+      {
+        docsConfig.groups.map((g) => (
+          <section class="docs-card">
+            <span class="docs-tile">
+              <Icon name={`lucide:${g.icon}`} size={20} aria-hidden="true" />
+            </span>
+            <div>
+              <h3>
+                <a href={docsHref(locale, `/docs/${g.id}/`)}>{l(locale, g.title)}</a>
+              </h3>
+              <p>{l(locale, g.description)}</p>
+              <ul>
+                {g.popular.map((link) => (
+                  <li>
+                    <a href={docsHref(locale, link.href)}>{l(locale, link.label)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ))
+      }
+    </div>
   </div>
 </StarlightPage>
 
 <style>
-  .grid {
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-  }
-  .card {
-    padding: 1.25rem;
-    border: 1px solid var(--sl-color-hairline);
-    border-radius: 0.5rem;
-  }
   h2 {
-    display: flex;
+    font-size: var(--sl-text-h2);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 650;
+    color: var(--sl-color-white);
+  }
+  p {
+    color: var(--sl-color-gray-2);
+  }
+  .start {
+    display: grid;
+    gap: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 1rem;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--docs-accent) 12%, transparent), transparent 60%);
+  }
+  .eyebrow {
+    margin-bottom: 0.75rem;
+    font-size: var(--sl-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--docs-accent-text);
+  }
+  .start h2 + p {
+    margin-top: 0.75rem;
+  }
+  .cta {
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: var(--sl-text-h4);
-    font-weight: 650;
+    margin-top: 1.5rem;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--sl-color-white);
+    color: var(--sl-color-black);
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+    text-decoration: none;
   }
-  h2 a {
+  ol {
+    display: grid;
+    align-content: center;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  ol li {
+    position: relative;
+    padding-inline-start: 3rem;
+    counter-increment: step;
+  }
+  ol li::before {
+    content: counter(step);
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--sl-color-hairline);
+    border-radius: 50%;
+    background: var(--sl-color-bg);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+  }
+  ol a,
+  h3 a {
+    font-weight: 600;
     color: var(--sl-color-white);
     text-decoration: none;
   }
-  h2 a:hover {
+  ol a:hover,
+  h3 a:hover {
     text-decoration: underline;
   }
-  p {
-    margin-top: 0.5rem;
+  ol p,
+  .docs-card p {
+    margin-top: 0.25rem;
     font-size: var(--sl-text-sm);
-    color: var(--sl-color-gray-2);
+  }
+  .explore {
+    margin-block: 2.5rem 1rem;
+    font-size: var(--sl-text-h3);
+  }
+  h3 {
+    font-size: var(--sl-text-h4);
   }
   ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
     margin: 0.75rem 0 0;
     padding: 0;
     list-style: none;
-    display: grid;
-    gap: 0.25rem;
     font-size: var(--sl-text-sm);
   }
   ul a {
     color: var(--sl-color-text-accent);
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 64rem) {
+    .start {
+      grid-template-columns: 1fr 1fr;
+      padding: 2.5rem;
+    }
+    ol {
+      padding-inline-start: 2.5rem;
+      border-inline-start: 1px solid var(--sl-color-hairline);
+    }
   }
 </style>

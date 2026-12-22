@@ -42,11 +42,11 @@ export default defineConfig({
         Sidebar: "./src/components/docs/Sidebar.astro",
         Footer: "./src/components/docs/Footer.astro",
       },
-      // Preload the body font so text renders once, in Geist, instead of swapping after first paint.
+      // Preload the body font so text renders once, in Inter, instead of swapping after first paint.
       head: [
         {
           tag: "link",
-          attrs: { rel: "preload", href: "/fonts/geist-variable.woff2", as: "font", type: "font/woff2", crossorigin: "" },
+          attrs: { rel: "preload", href: "/fonts/inter-latin-variable.woff2", as: "font", type: "font/woff2", crossorigin: "" },
         },
       ],
       sidebar,
