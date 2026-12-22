@@ -16,7 +16,7 @@ sidebar:
 | `startHref` | `string` | Target of the button in the start card on the docs home |
 | `steps[]` | `DocsStep` | Numbered steps in the start card: `title`, `text`, `href` |
 | `links[]` | `DocsLink` | Icon links at the bottom of the sidebar: `icon` (lucide), `label`, `href` |
-| `ui` | per locale | Interface strings: home title, tagline and start card, feedback widget, content-type labels |
+| `ui` | per locale | Interface strings: home title, tagline and start card, page actions, feedback widget, content-type labels |
 | `untranslated` | `string[]` | Paths below `/docs/` that exist in the default locale only |
 | `helpHref` | `string` | Target of "Still need help?" |
 

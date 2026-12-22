@@ -56,6 +56,29 @@ test.describe("docs layout", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 
+  test("page actions: copy as Markdown, AI chat links, next page", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/docs/guides/write-content/");
+    const actions = page.locator("[data-page-actions]");
+    await actions.getByRole("button", { name: "Copy page" }).click();
+    await expect(actions.getByText("Copied")).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^# Write content\n\n[\s\S]*\n## /);
+
+    const claude = actions.getByRole("link", { name: "Open in Claude" });
+    await expect(claude).toBeHidden();
+    await actions.locator("summary").click();
+    await expect(claude).toHaveAttribute("href", /^https:\/\/claude\.ai\/new\?q=.*write-content/);
+    const results = await new AxeBuilder({ page }).include("[data-page-actions]").analyze();
+    expect(results.violations).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(claude).toBeHidden();
+
+    await actions.getByRole("link", { name: "Next: Customize the look" }).click();
+    await expect(page).toHaveURL(/customize-the-look/);
+    await page.goto("/docs/guides/");
+    await expect(actions).toHaveCount(0);
+  });
+
   test("text renders in the self-hosted Inter", async ({ page }) => {
     await page.goto("/docs/");
     expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);
