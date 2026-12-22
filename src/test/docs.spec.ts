@@ -79,6 +79,29 @@ test.describe("docs layout", () => {
     await expect(actions).toHaveCount(0);
   });
 
+  test("print: opens from the menu, uses light colors and hides the site chrome", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => {
+      window.print = () => {
+        document.documentElement.dataset.printed = document.querySelector("[data-page-actions] details[open]") ? "menu open" : "yes";
+      };
+    });
+    await page.goto("/docs/guides/write-content/");
+    await page.locator("[data-page-actions] summary").click();
+    await page.getByRole("button", { name: "Print / Save as PDF" }).click();
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-printed", "yes");
+
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await page.emulateMedia({ media: "print" });
+    for (const part of [".tabs", "[data-page-actions]", "[data-feedback]", ".side-bottom"]) await expect(page.locator(part)).toBeHidden();
+    await expect(page.locator("header .site-brand")).toBeVisible();
+    await expect(page.locator(".print-url")).toContainText("/docs/guides/write-content/");
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    await expect(html).toHaveAttribute("data-theme", "dark");
+  });
+
   test("text renders in the self-hosted Inter", async ({ page }) => {
     await page.goto("/docs/");
     expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter/);

@@ -8,4 +8,5 @@ const showFeedback = stripLocale(Astro.url.pathname) !== "/docs/";
 ---
 
 {showFeedback && <Feedback />}
+<p class="print-url">{new URL(Astro.url.pathname, Astro.site).href}</p>
 <Default />
