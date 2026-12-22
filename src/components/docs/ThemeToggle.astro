@@ -29,6 +29,16 @@ import { Icon } from "astro-icon/components";
     }),
   );
   sync();
+
+  // Paper is white: print in the light theme, also with Ctrl+P, then go back.
+  let theme: string | undefined;
+  window.addEventListener("beforeprint", () => {
+    theme = root.dataset.theme;
+    root.dataset.theme = "light";
+  });
+  window.addEventListener("afterprint", () => {
+    if (theme) root.dataset.theme = theme;
+  });
 </script>
 
 <style>

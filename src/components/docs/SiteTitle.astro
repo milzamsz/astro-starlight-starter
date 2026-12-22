@@ -42,6 +42,7 @@ const home = docsHref(docsLocaleOf(Astro.url.pathname), "/docs/");
     height: 1.85rem;
     border-radius: 0.5rem;
     background: var(--sl-color-text-accent);
+    print-color-adjust: exact; /* browsers drop backgrounds in print, which would hide the letter */
     color: var(--sl-color-text-invert);
     font-weight: 700;
     font-size: 1rem;

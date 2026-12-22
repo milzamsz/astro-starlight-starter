@@ -74,6 +74,7 @@ export interface DocsUi {
   moreActions: string;
   openIn: string;
   askPrompt: string;
+  print: string;
   helpful: string;
   yes: string;
   no: string;
@@ -192,6 +193,7 @@ export const docsConfig = {
       moreActions: "More page actions",
       openIn: "Open in",
       askPrompt: "Read this documentation page and help me with my questions about it:",
+      print: "Print / Save as PDF",
       helpful: "Was this helpful?",
       yes: "Yes",
       no: "No",

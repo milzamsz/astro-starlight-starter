@@ -343,3 +343,62 @@ footer .meta:empty {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ── Print (Starlight's print.css does the layout; ThemeToggle.astro switches to light colors) ── */
+.print-url {
+  display: none;
+}
+
+@media print {
+  header.header :is(.tabs, .search, .actions),
+  [data-page-actions],
+  [data-feedback],
+  .sl-anchor-link {
+    display: none !important; /* beats the components' own scoped display rules */
+  }
+
+  header.header {
+    height: auto;
+    border: 0;
+  }
+
+  header.header .top {
+    border: 0;
+  }
+
+  /* Space below the last line can spill onto an extra, empty page. */
+  body > .page {
+    min-height: 0;
+  }
+
+  .main-pane main,
+  .main-pane .content-panel:has(.print-url) {
+    padding-bottom: 0;
+  }
+
+  .print-url ~ footer {
+    display: none;
+  }
+
+  /* A real table repeats its header row on every page; Starlight's is a scrolling block. */
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    display: table;
+  }
+
+  .sl-markdown-content tr {
+    break-inside: avoid;
+  }
+
+  /* Keep names and code whole; Starlight's "anywhere" splits them. Other cells may still shrink. */
+  .sl-markdown-content :is(th, td:first-child),
+  .sl-markdown-content :is(th, td) code {
+    overflow-wrap: break-word;
+  }
+
+  .print-url {
+    display: block;
+    margin-top: 2rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+}
