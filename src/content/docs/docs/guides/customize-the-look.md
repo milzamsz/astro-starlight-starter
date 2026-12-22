@@ -15,7 +15,7 @@ The starter ships with a violet accent. Change four values in `src/styles/starli
 :root {
   --docs-accent: #6e56cf;          /* lines, tab underline, active bars */
   --docs-accent-text: #b4a0ff;     /* accent as text on dark: keep 4.5:1 */
-  --docs-accent-contrast: #fff;    /* text on a filled accent (theme toggle) */
+  --docs-accent-contrast: #fff;    /* text on a filled accent */
 }
 :root[data-theme="light"] {
   --docs-accent: #6e56cf;
@@ -27,7 +27,7 @@ Text uses `--docs-accent-text`, not `--docs-accent`, because a color that works 
 
 ### Colors to try
 
-Contrast was checked for each: the text colors pass 4.5:1 on the dark sidebar, the page and the accent tint, and `On accent` passes on the filled toggle.
+Contrast was checked for each: the text colors pass 4.5:1 on the dark sidebar, the page and the accent tint, and `On accent` passes on the filled button and toggle.
 
 | Color | `--docs-accent` | Dark text | Light text | `--docs-accent-contrast` |
 | --- | --- | --- | --- | --- |
@@ -39,7 +39,7 @@ Contrast was checked for each: the text colors pass 4.5:1 on the dark sidebar, t
 
 ## Fonts
 
-Geist and Geist Mono are self-hosted in `public/fonts/` and declared at the top of `starlight.css`. To switch, add your woff2 files, change the `@font-face` rules and set `--sl-font` / `--sl-font-mono`. Update the preload link in `astro.config.ts` (`head`) so the body font loads before first paint.
+Inter (text) and Geist Mono (code) are self-hosted in `public/fonts/` and declared at the top of `starlight.css`. To switch, add your woff2 files, change the `@font-face` rules and set `--sl-font` / `--sl-font-mono`. Update the preload link in `astro.config.ts` (`head`) so the body font loads before first paint. Inter comes in two files: basic Latin is preloaded, and the extended Latin file is downloaded only when a page uses its letters.
 
 ## Logo and favicon
 
@@ -47,4 +47,4 @@ Geist and Geist Mono are self-hosted in `public/fonts/` and declared at the top 
 
 ## Widths and type scale
 
-`--docs-toc-width` (right column) and `--sl-content-width` (article) are set in `starlight.css`, next to the heading sizes (32/24/20/16 px).
+`--docs-toc-width` (right column) and `--sl-content-width` (article) are set in `starlight.css`, next to the heading sizes (36/24/20/16 px).

@@ -1,48 +1,93 @@
 ---
 /**
- * Starlight Sidebar override: logo + search on top, only the current tab's
- * sections in the middle, language / links / theme at the bottom.
+ * Starlight Sidebar override: only the current tab's sections, with their icon; the
+ * section of the current page is open. Language and links sit at the bottom.
  */
 import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
+import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
 import SidebarSublist from "@astrojs/starlight/components/SidebarSublist.astro";
-import Search from "virtual:starlight/components/Search";
-import SiteTitle from "virtual:starlight/components/SiteTitle";
 import { Icon } from "astro-icon/components";
+import HeaderLinks from "./HeaderLinks.astro";
 import LanguageMenu from "./LanguageMenu.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import { docsConfig } from "../../config/docs.config";
-import { docsLocaleOf, l, tabOfPath } from "../../lib/docs";
+import { docsLocaleOf, groupIdOfPath, l, tabOfPath } from "../../lib/docs";
 
 const route = Astro.locals.starlightRoute;
 const locale = docsLocaleOf(Astro.url.pathname);
 const tab = tabOfPath(Astro.url.pathname);
+const currentGroup = groupIdOfPath(Astro.url.pathname);
 
 // Top-level sidebar entries follow the order of docsConfig.groups (see astro.config.ts).
-const sections = route.sidebar.filter((_, i) => tab.groups.includes(docsConfig.groups[i]?.id ?? ""));
+const sections = route.sidebar.flatMap((entry, i) => {
+  const group = docsConfig.groups[i];
+  return entry.type === "group" && group && tab.groups.includes(group.id) ? [{ ...entry, group }] : [];
+});
 // A tab with a single group shows that group's entries directly, without a heading.
-route.sidebar = sections.length === 1 && sections[0].type === "group" ? sections[0].entries : sections;
+const single = sections.length === 1;
+route.sidebar = single ? sections[0].entries : sections;
 ---
 
-<div class="side-top">
-  <div class="brand"><SiteTitle /></div>
-  <Search />
+<div class="nav-scroll">
+  <SidebarPersister>
+    {
+      single ? (
+        <SidebarSublist sublist={route.sidebar} />
+      ) : (
+        <ul class="groups">
+          {sections.map(({ label, entries, group }) => (
+            <li>
+              <details open={group.id === currentGroup}>
+                <summary>
+                  <Icon name={`lucide:${group.icon}`} size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                  <Icon class="chevron" name="lucide:chevron-right" size={16} aria-hidden="true" />
+                </summary>
+                <SidebarRestorePoint />
+                <div class="entries">
+                  <SidebarSublist sublist={entries} nested />
+                </div>
+              </details>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </SidebarPersister>
+</div>
+<div class="side-bottom">
+  <div class="mobile"><HeaderLinks /></div>
+  <LanguageMenu />
+  <div class="row">
+    <div class="links">
+      {
+        docsConfig.links.map((link) => (
+          <a href={link.href} title={l(locale, link.label)} aria-label={l(locale, link.label)}>
+            <Icon name={`lucide:${link.icon}`} size={18} aria-hidden="true" />
+          </a>
+        ))
+      }
+    </div>
+    <div class="mobile"><ThemeToggle /></div>
+  </div>
 </div>
 
-<div class="nav-scroll">
-  <SidebarPersister><SidebarSublist sublist={route.sidebar} /></SidebarPersister>
-</div>
-{/* Runs before first paint: keep the menu scroll position and show the current page, so the list does not jump. */}
+{/* Runs before first paint: open the current section (the restored state may have it closed), keep the menu
+    scroll position and show the current page, so the list does not jump.
+    Must stay after .side-bottom, which sets the height of the list. */}
 <script is:inline>
   (() => {
     const nav = document.querySelector(".nav-scroll");
     if (!nav) return;
+    const cur = nav.querySelector('[aria-current="page"]');
+    const section = cur?.closest(".groups details");
+    if (section) section.open = true;
     try {
       const y = sessionStorage.getItem("docs-nav-scroll");
       if (y !== null) nav.scrollTop = Number(y);
     } catch {
       /* storage blocked */
     }
-    const cur = nav.querySelector('[aria-current="page"]');
     if (cur) {
       const r = cur.getBoundingClientRect();
       const n = nav.getBoundingClientRect();
@@ -62,29 +107,45 @@ route.sidebar = sections.length === 1 && sections[0].type === "group" ? sections
   })();
 </script>
 
-<div class="side-bottom">
-  <LanguageMenu />
-  <div class="row">
-    <div class="links">
-      {
-        docsConfig.links.map((link) => (
-          <a href={link.href} title={l(locale, link.label)} aria-label={l(locale, link.label)}>
-            <Icon name={`lucide:${link.icon}`} size={18} aria-hidden="true" />
-          </a>
-        ))
-      }
-    </div>
-    <ThemeToggle />
-  </div>
-</div>
-
 <style>
-  .side-top {
-    display: grid;
-    gap: 0.75rem;
+  .groups {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .brand {
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-1);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
     display: none;
+  }
+  summary:hover {
+    color: var(--sl-color-white);
+    background: var(--docs-item-fill);
+  }
+  summary span {
+    flex: 1;
+  }
+  .chevron {
+    transition: transform 0.15s ease;
+  }
+  [open] .chevron {
+    transform: rotate(90deg);
+  }
+  /* Entries hang from a line under the section icon. */
+  .entries {
+    margin: 0.125rem 0 0.5rem 1rem;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid var(--sl-color-hairline);
   }
   .nav-scroll {
     flex: 1 1 auto;
@@ -119,10 +180,13 @@ route.sidebar = sections.length === 1 && sections[0].type === "group" ? sections
     color: var(--docs-accent-text);
   }
   @media (min-width: 50rem) {
-    .brand {
-      display: flex;
-      align-items: center;
-      padding-top: 0.25rem;
+    .mobile {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chevron {
+      transition: none;
     }
   }
 </style>

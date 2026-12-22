@@ -1,0 +1,41 @@
+---
+/** Text links from docsConfig.headerLinks (header on desktop, sidebar menu on mobile). */
+import { docsConfig } from "../../config/docs.config";
+import { docsLocaleOf, l } from "../../lib/docs";
+
+const locale = docsLocaleOf(Astro.url.pathname);
+---
+
+<div class="header-links">
+  {
+    docsConfig.headerLinks.map((link) => (
+      <a class:list={{ primary: link.primary }} href={link.href}>
+        {l(locale, link.label)}
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .header-links {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--sl-text-sm);
+    white-space: nowrap;
+  }
+  a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .primary {
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--docs-accent);
+    color: var(--docs-accent-contrast);
+    font-weight: 500;
+  }
+</style>

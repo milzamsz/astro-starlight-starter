@@ -7,14 +7,15 @@ sidebar:
   order: 1
 ---
 
-This starter turns [Starlight](https://starlight.astro.build) into a docs site with a layout in the style of Tebar and GitHub Docs. You write Markdown; the layout, search and navigation come with it.
+This starter turns [Starlight](https://starlight.astro.build) into a docs site with a full-width header, tabs and an icon sidebar. You write Markdown; the layout, search and navigation come with it.
 
 ## What is included
 
-- **Tabs** along the top (Guide, Reference). Each tab owns some groups.
-- **A sidebar** with the logo, search, the current tab's sections, a language menu, icon links and a light/dark toggle.
+- **A header** with the logo, search, your links and a light/dark toggle, and **tabs** below it (Guide, Reference). Each tab owns some groups.
+- **A sidebar** with the current tab's sections and their icons, a language menu and icon links. Only the section you are reading is open.
+- **A home page** with a start card, numbered steps and a card per group.
 - **Groups**: a folder of articles with a landing page of cards you can filter by content type.
-- **Article chrome**: breadcrumbs, an intro line, a content-type label, "On this page" and previous/next links.
+- **Article chrome**: a link to the section, an intro line, a content-type label, "On this page" and previous/next links.
 - **A feedback widget** ("Was this helpful?") that emails votes through Resend from a Pages Function.
 - **Search** (Pagefind) that works under a strict Content-Security-Policy.
 - **Checks**: lint, `validate:docs`, unit tests, axe accessibility tests in light and dark, Lighthouse budgets.
