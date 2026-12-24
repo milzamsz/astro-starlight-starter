@@ -13,7 +13,7 @@ test.describe("docs layout", () => {
     await page.goto("/docs/guides/write-content/");
     await expect(page.getByRole("navigation", { name: "Sections" }).getByRole("link")).toHaveText(["Guide", "Reference"]);
     await expect(page.locator(".sidebar-content a[aria-current='page']")).toHaveText("Write content");
-    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Guides");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link")).toHaveText(["Docs", "Guides"]);
   });
 
   test("the Reference tab shows only the reference group", async ({ page }) => {
@@ -28,15 +28,32 @@ test.describe("docs layout", () => {
     await expect(page.locator("[data-lang-menu]")).toHaveCount(0);
   });
 
-  test("only the current section is open, also after moving to another one", async ({ page }) => {
-    const open = page.locator(".sidebar-content .groups details[open] > summary");
+  test("all sections start open; a closed one stays closed until its own page is opened", async ({ page }) => {
+    const closed = page.locator(".sidebar-content .groups details:not([open]) > summary");
     await page.goto("/docs/");
-    await expect(open).toHaveCount(0);
+    await expect(page.locator(".sidebar-content .groups details[open]")).not.toHaveCount(0);
+    await expect(closed).toHaveCount(0);
+    await page.locator(".sidebar-content .groups summary", { hasText: "Deployment" }).click();
+    await expect(closed).toHaveText(["Deployment"]);
     await page.goto("/docs/guides/write-content/");
-    await expect(open).toHaveText(["Guides"]);
-    // The sidebar state saved on this page has "Deployment" closed; its own page must still open it.
+    await expect(closed).toHaveText(["Deployment"]);
     await page.goto("/docs/deployment/cloudflare-pages/");
-    await expect(open.filter({ hasText: "Deployment" })).toHaveCount(1);
+    await expect(closed).toHaveCount(0);
+  });
+
+  test("desktop: logo and search top the sidebar, the bar is one row and nothing in it overlaps", async ({ page }) => {
+    for (const width of [800, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/docs/guides/write-content/");
+      const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+      const [side, list, tabs, actions] = [await box("header .side"), await box(".sidebar-pane"), await box("header .tabs"), await box("header .actions")];
+      expect(side.y + side.height).toBeLessThanOrEqual(list.y);
+      expect(side.width).toBe(list.width);
+      expect(tabs.x).toBeGreaterThanOrEqual(side.x + side.width);
+      expect(actions.x).toBeGreaterThanOrEqual(tabs.x + tabs.width);
+      expect(actions.x + actions.width).toBe(width);
+      expect(await page.locator("header .tabs").evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    }
   });
 
   test("the sidebar scrolls to the current page in a short window", async ({ page }) => {

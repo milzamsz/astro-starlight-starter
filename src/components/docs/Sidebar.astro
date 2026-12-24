@@ -1,7 +1,7 @@
 ---
 /**
- * Starlight Sidebar override: only the current tab's sections, with their icon; the
- * section of the current page is open. Language and links sit at the bottom.
+ * Starlight Sidebar override: only the current tab's sections, with their icon, all
+ * open until the reader closes one. Language and links sit at the bottom.
  */
 import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
 import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
@@ -11,12 +11,11 @@ import HeaderLinks from "./HeaderLinks.astro";
 import LanguageMenu from "./LanguageMenu.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 import { docsConfig } from "../../config/docs.config";
-import { docsLocaleOf, groupIdOfPath, l, tabOfPath } from "../../lib/docs";
+import { docsLocaleOf, l, tabOfPath } from "../../lib/docs";
 
 const route = Astro.locals.starlightRoute;
 const locale = docsLocaleOf(Astro.url.pathname);
 const tab = tabOfPath(Astro.url.pathname);
-const currentGroup = groupIdOfPath(Astro.url.pathname);
 
 // Top-level sidebar entries follow the order of docsConfig.groups (see astro.config.ts).
 const sections = route.sidebar.flatMap((entry, i) => {
@@ -37,7 +36,7 @@ route.sidebar = single ? sections[0].entries : sections;
         <ul class="groups">
           {sections.map(({ label, entries, group }) => (
             <li>
-              <details open={group.id === currentGroup}>
+              <details open>
                 <summary>
                   <Icon name={`lucide:${group.icon}`} size={16} aria-hidden="true" />
                   <span>{label}</span>
@@ -56,7 +55,7 @@ route.sidebar = single ? sections[0].entries : sections;
   </SidebarPersister>
 </div>
 <div class="side-bottom">
-  <div class="mobile"><HeaderLinks /></div>
+  <div class="header-links"><HeaderLinks /></div>
   <LanguageMenu />
   <div class="row">
     <div class="links">
@@ -181,6 +180,11 @@ route.sidebar = single ? sections[0].entries : sections;
   }
   @media (min-width: 50rem) {
     .mobile {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .header-links {
       display: none;
     }
   }

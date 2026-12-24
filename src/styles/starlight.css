@@ -1,5 +1,5 @@
 /**
- * Starlight (docs) theme: full-width header with tabs, icon sidebar, article, "On this page".
+ * Starlight (docs) theme: full-height icon sidebar, top bar with tabs, article, "On this page".
  *
  * Brand hooks (change these first):
  *   --docs-accent        accent for lines, tab underline, active item bar
@@ -207,14 +207,19 @@
   --docs-accent-text: #5b45b8; /* accent as TEXT on light: AA on white and on the accent tint */
 }
 
-/* Header height: logo row + tab row (see Header.astro). */
+/* Header height: logo row + tab row on mobile, one bar on desktop (see Header.astro). */
 :root {
   --sl-nav-height: 5.75rem;
 }
 
 @media (width >= 50rem) {
   :root {
-    --sl-nav-height: 7rem;
+    --sl-nav-height: 3.25rem;
+    --docs-side-top: 6.5rem; /* logo + search, above the sidebar list */
+  }
+
+  :root[data-has-sidebar] .sidebar-pane {
+    inset-block-start: var(--docs-side-top);
   }
 
   /* The docs home uses the full width: two columns of cards. */
@@ -232,6 +237,7 @@ header.header {
 /* Fixed-height sidebar: only the section list scrolls, so the footer never overlaps links. */
 .sidebar-pane {
   overflow-y: hidden;
+  scrollbar-gutter: auto;
 }
 
 .sidebar-content {
@@ -362,8 +368,10 @@ footer .meta:empty {
     border: 0;
   }
 
-  header.header .top {
-    border: 0;
+  header.header .side {
+    width: auto !important; /* beats the desktop rules, which wide paper also matches */
+    height: 3rem !important;
+    border: 0 !important;
   }
 
   /* Space below the last line can spill onto an extra, empty page. */
