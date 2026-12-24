@@ -198,11 +198,13 @@
   --docs-accent-contrast: #fff; /* text on a filled accent (primary link, theme toggle) */
   --docs-item-fill: color-mix(in srgb, var(--sl-color-white) 7%, transparent); /* hover */
   --docs-toc-width: 16rem;
+  --docs-sidebar-bg: var(--sl-color-gray-6); /* desktop sidebar; the mobile menu keeps the page color */
   --sl-color-bg-sidebar: var(--sl-color-bg);
   --sl-content-width: 48rem;
 }
 
 :root[data-theme="light"] {
+  --docs-sidebar-bg: var(--sl-color-gray-7);
   --docs-accent: #6e56cf;
   --docs-accent-text: #5b45b8; /* accent as TEXT on light: AA on white and on the accent tint */
 }
@@ -216,9 +218,12 @@
   :root {
     --sl-nav-height: 3.25rem;
     --docs-side-top: 6.5rem; /* logo + search, above the sidebar list */
+    --sl-color-bg-sidebar: var(--docs-sidebar-bg);
   }
 
   :root[data-has-sidebar] .sidebar-pane {
+    --sl-color-hairline: color-mix(in srgb, var(--sl-color-white) 12%, transparent); /* visible on the sidebar color */
+
     inset-block-start: var(--docs-side-top);
   }
 
