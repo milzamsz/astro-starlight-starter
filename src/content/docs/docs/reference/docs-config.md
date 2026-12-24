@@ -12,7 +12,7 @@ sidebar:
 | `badge` | `string` | Small label next to the logo ("Docs") |
 | `tabs[]` | `DocsTab` | `id`, `label`, `groups` (group ids) and optional `landing` (path below `/docs/`) |
 | `groups[]` | `DocsGroup` | `id` (folder name), `title`, `description`, `icon` (lucide, shown in the sidebar and on the home card), `popular` (links on the home card) |
-| `headerLinks[]` | `DocsHeaderLink` | Text links in the header (in the menu on mobile): `label`, `href`, optional `primary` for a filled button |
+| `headerLinks[]` | `DocsHeaderLink` | Text links in the header (at the bottom of the sidebar on small screens): `label`, `href`, optional `primary` for a filled button |
 | `startHref` | `string` | Target of the button in the start card on the docs home |
 | `steps[]` | `DocsStep` | Numbered steps in the start card: `title`, `text`, `href` |
 | `links[]` | `DocsLink` | Icon links at the bottom of the sidebar: `icon` (lucide), `label`, `href` |

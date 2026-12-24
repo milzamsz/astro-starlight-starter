@@ -1,8 +1,9 @@
 ---
 /**
- * Starlight PageTitle override: section link, title with page actions, content-type label and intro.
+ * Starlight PageTitle override: breadcrumbs, title with page actions, content-type label and intro.
  * On /docs/ itself it renders the home title and tagline.
  */
+import { docsConfig } from "../../config/docs.config";
 import PageActions from "./PageActions.astro";
 import { docsHref, docsLocaleOf, docsUi, groupById, groupIdOfPath, l, stripLocale } from "../../lib/docs";
 
@@ -25,11 +26,18 @@ const showType = data.type && data.type !== "overview";
     </div>
   ) : (
     <>
-      {group && segments.length > 2 && (
-        <nav class="section" aria-label="Breadcrumb">
-          <a href={docsHref(locale, `/docs/${group.id}/`)}>{l(locale, group.title)}</a>
-        </nav>
-      )}
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li>
+            <a href={docsHref(locale, "/docs/")}>{docsConfig.badge}</a>
+          </li>
+          {group && segments.length > 2 && (
+            <li>
+              <a href={docsHref(locale, `/docs/${group.id}/`)}>{l(locale, group.title)}</a>
+            </li>
+          )}
+        </ol>
+      </nav>
       <div class="title">
         <h1 id="_top">{data.title}</h1>
         {segments.length > 2 && entry.body && <PageActions />}
@@ -70,13 +78,26 @@ const showType = data.type && data.type !== "overview";
   .title h1 {
     margin: 0;
   }
-  .section a {
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
     font-size: var(--sl-text-sm);
-    font-weight: 600;
-    color: var(--docs-accent-text);
+    color: var(--sl-color-gray-3);
+  }
+  .crumbs li + li::before {
+    content: "/";
+    margin-inline-end: 0.375rem;
+  }
+  .crumbs a {
+    color: var(--sl-color-gray-2);
     text-decoration: none;
   }
-  .section a:hover {
+  .crumbs a:hover {
+    color: var(--sl-color-white);
     text-decoration: underline;
   }
   .type {

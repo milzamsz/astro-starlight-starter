@@ -1,9 +1,10 @@
 ---
 /**
- * Starlight Header override, full width: logo, search, header links and theme on the
- * first row, the docs tabs (see docs.config.ts) on the second.
- * On mobile the header links and theme toggle move to the sidebar menu.
- * The page offset comes from --sl-nav-height (see starlight.css).
+ * Starlight Header override. Desktop: logo and search on top of the sidebar, then one bar with
+ * the docs tabs (see docs.config.ts), header links and theme. Mobile: logo and search on the first
+ * row, tabs on the second; the theme toggle moves to the sidebar menu. The header links do so
+ * below 64rem, where they do not fit next to the tabs.
+ * The page offsets come from --sl-nav-height and --docs-side-top (see starlight.css).
  */
 import Search from "virtual:starlight/components/Search";
 import SiteTitle from "virtual:starlight/components/SiteTitle";
@@ -16,26 +17,28 @@ const locale = docsLocaleOf(Astro.url.pathname);
 const active = tabOfPath(Astro.url.pathname);
 ---
 
-<div class="top">
-  <SiteTitle />
-  <div class="search"><Search /></div>
+<div class="bar">
+  <div class="side">
+    <SiteTitle />
+    <div class="search"><Search /></div>
+  </div>
+  <nav class="tabs" aria-label={docsUi(locale).sections}>
+    {
+      docsConfig.tabs.map((tab) => (
+        <a href={tabHref(locale, tab)} aria-current={tab.id === active.id ? "page" : undefined}>
+          {l(locale, tab.label)}
+        </a>
+      ))
+    }
+  </nav>
   <div class="actions">
-    <HeaderLinks />
+    <div class="links"><HeaderLinks /></div>
     <ThemeToggle />
   </div>
 </div>
-<nav class="tabs" aria-label={docsUi(locale).sections}>
-  {
-    docsConfig.tabs.map((tab) => (
-      <a href={tabHref(locale, tab)} aria-current={tab.id === active.id ? "page" : undefined}>
-        {l(locale, tab.label)}
-      </a>
-    ))
-  }
-</nav>
 
 <style>
-  .top {
+  .side {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -72,22 +75,43 @@ const active = tabOfPath(Astro.url.pathname);
     border-bottom-color: var(--docs-accent);
   }
   @media (min-width: 50rem) {
-    .top {
-      display: grid;
-      grid-template-columns: 1fr minmax(12rem, 22rem) 1fr;
+    .bar {
+      display: flex;
+      height: 100%;
+    }
+    .side {
       gap: 1rem;
-      height: 4rem;
-      padding-inline-end: var(--sl-nav-pad-x);
-      border-bottom: 1px solid var(--sl-color-hairline);
+      height: 100%;
+      padding-inline-end: 0;
+    }
+    /* On top of the sidebar; pages without one (404) keep a single row. */
+    :global([data-has-sidebar]) .side {
+      flex: none;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0.75rem;
+      width: var(--sl-sidebar-width);
+      height: var(--docs-side-top);
+      padding-inline: var(--sl-sidebar-pad-x);
+      background: var(--sl-color-bg-sidebar);
+      border-inline-end: 1px solid var(--sl-color-hairline-shade);
     }
     .tabs {
-      height: calc(3rem - 1px); /* the header's own border */
+      flex: 1;
+      min-width: 0;
+      height: 100%;
     }
     .actions {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
       gap: 1rem;
+      padding-inline-end: var(--sl-nav-pad-x);
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .links {
+      display: none;
     }
   }
 </style>
